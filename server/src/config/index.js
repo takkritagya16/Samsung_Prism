@@ -33,4 +33,10 @@ module.exports = {
     baseUrl: 'https://api.openalex.org',
     email: 'clawsight@research.app', // Polite pool identifier for faster rate limits
   },
+
+  // OpenClaw Integration
+  openclaw: {
+    apiKey: process.env.OPENCLAW_API_KEY,
+    baseUrl: process.env.OPENCLAW_BASE_URL || 'https://api.openclaw.com', // Replace with actual default URL if different
+  },
 };
