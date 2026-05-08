@@ -1,119 +1,119 @@
-# ClawSight: A Multi-Agent Framework for AI-Driven Research Verification
+# ClawSight — AI Research Validation Pipeline
 
-> **"Moving beyond discovery to rigorous academic validation."**
+> **"Don't just find research. Verify it."**
 
-ClawSight is a sophisticated three-agent AI system designed to navigate academic databases, distill key findings, and cross-reference them with source abstracts. This real-time pipeline is engineered to eliminate hallucinations, providing users with synthesized, publication-ready research reports that are grounded in verified evidence.
+ClawSight is a 3-agent AI pipeline that searches real academic databases, extracts key findings, cross-validates them against source abstracts to catch hallucinations, and synthesizes a structured, publication-quality research report — all in real time.
 
-Developed as part of the **Samsung Prism** initiative, ClawSight serves as a powerful demonstration of multi-agent LLM orchestration enhanced by robust anti-hallucination protocols.
-
----
-
-## The Challenge
-
-Navigating the landscape of academic research has become increasingly difficult. Standard AI responses to research-based inquiries often suffer from two critical flaws:
-
-1.  **Hallucinated Data**: Models frequently generate fictional paper titles, non-existent authors, and fabricated statistics that appear deceptively authentic.
-2.  **Surface-Level Summaries**: Information often lacks citations or verifiable sources, leaving users with no means of confirming the data's accuracy.
-
-Current solutions either provide raw, unsynthesized data or generate summaries without any direct connection to actual literature. ClawSight bridges this gap by acting as a verification layer between search and synthesis.
+Built for the **Samsung Prism** program as a demonstration of multi-agent LLM orchestration with anti-hallucination safeguards.
 
 ---
 
-## The Approach
+## The Problem
 
-ClawSight utilizes a chain of three specialized AI agents, each focused on a distinct stage of the research process:
+Academic research is increasingly inaccessible. When you ask an AI about a research topic, you typically get one of two outcomes:
+
+1. **Confident hallucinations** — the model invents paper titles, authors, and statistics that sound real but don't exist.
+2. **Vague summaries** — no citations, no sources, no way to verify anything.
+
+Existing tools either dump raw search results with no synthesis, or synthesize without any grounding in actual papers. There's no middle layer that does both — and verifies itself.
+
+---
+
+## The Solution
+
+ClawSight chains three specialized AI agents, each with a single responsibility:
 
 ```
-User Inquiry
+User Query
     │
     ▼
 ┌─────────────┐
-│  RESEARCHER │  Scours arXiv and OpenAlex to identify 5–8 pivotal findings
-│   Agent 1   │  extracted directly from legitimate paper abstracts.
+│  RESEARCHER │  Searches arXiv + OpenAlex. Extracts 5–8 key findings
+│   Agent 1   │  grounded in real paper abstracts.
 └──────┬──────┘
        │
        ▼
 ┌─────────────┐
-│  VALIDATOR  │  Systematically cross-references every finding against its 
-│   Agent 2   │  original abstract, categorizing them as CONFIRMED, UNCERTAIN, or HALLUCINATED.
+│  VALIDATOR  │  Cross-checks every finding against the actual source abstract.
+│   Agent 2   │  Labels each as CONFIRMED / UNCERTAIN / HALLUCINATED.
 └──────┬──────┘
        │
        ▼
 ┌─────────────┐
-│ SYNTHESIZER │  Compiles a structured Markdown report exclusively using 
-│   Agent 3   │  data verified as high-confidence.
+│ SYNTHESIZER │  Generates a structured Markdown report using ONLY
+│   Agent 3   │  confirmed and high-confidence findings.
 └─────────────┘
        │
        ▼
-   Final Report (Complete with confidence ratings, citations, and flagged inaccuracies)
+  Research Report (with confidence scores, citations & discredited findings)
 ```
 
-The system's architecture draws inspiration from advanced agentic design patterns—such as those seen in [OpenClaw](https://github.com)—which prove that multi-stage LLM pipelines with independent validation significantly outperform single-pass generation in terms of accuracy.
+The architecture was informed by open research into agentic pipeline design — including patterns explored in projects like [OpenClaw](https://github.com), where multi-stage LLM chaining with independent validation layers first demonstrated meaningful hallucination reduction over single-pass approaches.
 
 ---
 
-## Core Capabilities
+## Key Features
 
-- 🔍 **Multi-Source Discovery**: Simultaneously queries arXiv and OpenAlex for comprehensive academic coverage.
-- 🧠 **Intelligent Query Refinement**: Transforms natural language input into optimized academic search queries.
-- ✅ **Granular Validation**: Independently verifies every claim against the specific abstract it references.
-- 🚨 **Hallucination Safeguards**: Explicitly identifies and flags unsupported or fabricated claims as `HALLUCINATED`.
-- 📊 **Confidence Metrics**: Assigns a reliability score (0–100) to every research finding.
-- ⚡ **Live Progress Streaming**: Utilizes Server-Sent Events (SSE) to provide real-time updates from each pipeline stage.
-- 🔁 **Resilient 4-Tier Fallback**: Employs a robust model hierarchy: `llama-3.3-70b` → `llama-3.1-8b` → `gemini-2.0-flash` → `gemini-2.0-flash-lite`.
-- 🛡️ **Adaptive Rate Management**: Dynamically rotates providers and models to handle token limits and quota restrictions.
+- 🔍 **Dual-source search** — queries arXiv and OpenAlex concurrently for maximum coverage
+- 🧠 **AI query optimization** — converts natural-language questions into precise academic search terms before hitting the databases
+- ✅ **Per-finding validation** — each claim is independently verified against the actual abstract it cites
+- 🚨 **Hallucination detection** — explicitly labels fabricated or unsupported findings as `HALLUCINATED`
+- 📊 **Confidence scoring** — every finding gets a 0–100 confidence score
+- ⚡ **Real-time streaming** — pipeline stages emit live SSE events to the frontend as they complete
+- 🔁 **4-tier LLM fallback** — `llama-3.3-70b` → `llama-3.1-8b` → `gemini-2.0-flash` → `gemini-2.0-flash-lite` (never a hard failure from a single provider)
+- 🛡️ **Rate-limit resilience** — automatically switches models on TPD/TPM exhaustion or quota errors
 
 ---
 
-## Technology Overview
+## Tech Stack
 
-| Layer | Stack Component |
+| Layer | Technology |
 |---|---|
 | Frontend | React 18, Vite, Vanilla CSS |
 | Backend | Node.js, Express |
 | Primary LLM | Groq (`llama-3.3-70b-versatile`) |
-| Secondary LLM | Google Gemini (`gemini-2.0-flash`) |
-| Data Source 1 | arXiv API (Public access) |
-| Data Source 2 | OpenAlex API (Public access) |
-| Event Streaming | Server-Sent Events (SSE) |
-| Security & Middleware | Helmet, CORS, express-rate-limit |
+| Fallback LLM | Google Gemini (`gemini-2.0-flash`) |
+| Paper Source 1 | arXiv API (free, no key needed) |
+| Paper Source 2 | OpenAlex API (free, no key needed) |
+| Streaming | Server-Sent Events (SSE) |
+| Security | Helmet, CORS, express-rate-limit |
 
 ---
 
-## System Requirements
+## Prerequisites
 
-- [Node.js](https://nodejs.org/) (Version 18 or above)
-- **Groq API Key**: Obtain a free key at [console.groq.com](https://console.groq.com)
-- **Google Gemini API Key**: Obtain a free key at [aistudio.google.com](https://aistudio.google.com)
+- [Node.js](https://nodejs.org/) v18 or higher
+- A free **Groq API key** → [console.groq.com](https://console.groq.com)
+- A free **Google Gemini API key** → [aistudio.google.com](https://aistudio.google.com)
 
 ---
 
-## Installation Guide
+## Setup & Installation
 
-### 1. Repository Setup
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/takkritagya16/Samsung_Prism.git
 cd Samsung_Prism
 ```
 
-### 2. Backend Dependencies
+### 2. Install server dependencies
 
 ```bash
 cd server
 npm install
 ```
 
-### 3. Frontend Dependencies
+### 3. Install client dependencies
 
 ```bash
 cd ../client
 npm install
 ```
 
-### 4. Environment Configuration
+### 4. Configure environment variables
 
-Create a `.env` file in the `server/` directory:
+Create a `.env` file inside the `server/` directory:
 
 ```bash
 # server/.env
@@ -121,119 +121,133 @@ Create a `.env` file in the `server/` directory:
 PORT=3001
 CLIENT_URL=http://localhost:5173
 
-# Primary LLM Configuration (Groq)
+# Required — Primary LLM (Groq)
 GROQ_API_KEY=your_groq_api_key_here
 
-# Fallback LLM Configuration (Google Gemini)
+# Required — Fallback LLM (Google Gemini)
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
 
-> **Note**: Your `.env` file is ignored by Git to keep your API keys secure. Never expose these keys in public repositories.
+> **Note:** The `.env` file is listed in `.gitignore` and will never be committed. Never share your API keys publicly.
 
 ---
 
-## Launching the Platform
+## Running the Application
 
-Running ClawSight requires two active terminal sessions for the backend and frontend respectively.
+You need **two terminals** — one for the backend, one for the frontend.
 
-### Terminal 1: Backend Server
+### Terminal 1 — Start the server
 
 ```bash
 cd server
 npm run dev
 ```
 
-The server will initialize at `http://localhost:3001`. A success message will appear:
+The API server starts at `http://localhost:3001`. You'll see:
 ```
 [INFO] [Server] ClawSight API running on http://localhost:3001
 ```
 
-### Terminal 2: Frontend Client
+### Terminal 2 — Start the frontend
 
 ```bash
 cd client
 npm run dev
 ```
 
-The application will be accessible at `http://localhost:5173`. Open this address in your web browser.
+The React app starts at `http://localhost:5173`. Open this URL in your browser.
 
 ---
 
-## How to Use
+## Usage
 
-1. **Submit a Research Inquiry**: Enter your question in the search bar. ClawSight handles natural language and translates it into technical search terms.
+1. **Type your research question** into the search bar. You can use natural language — ClawSight will automatically optimize it into precise academic search terms before querying the databases.
 
    ```
-   Examples:
-   - "Explain transformer attention mechanisms"
-   - "How does RLHF impact model sycophancy?"
-   - "Architecture details of GPT-4's sparse mixture of experts"
+   Example: "Tell me about transformer attention mechanisms"
+   Example: "What are the effects of RLHF on model sycophancy?"
+   Example: "GPT-4 sparse mixture of experts architecture"
    ```
 
-2. **Monitor the Pipeline**: Track the progress through the live Researcher → Validator → Synthesizer status indicators.
+2. **Watch the pipeline run in real time.** Three progress indicators show which agent is currently active — Researcher → Validator → Synthesizer.
 
-3. **Analyze the Report**: The final output categorizes data into:
-   - ✅ **Confirmed**: Findings validated against the literature.
-   - ⚠️ **Uncertain**: Findings that require further verification.
-   - ❌ **Hallucinated**: Claims made by the AI that were not found in the source material.
-   - 📋 **Source References**: Direct links to every cited academic paper.
+3. **Review the results.** The report includes:
+   - ✅ **Confirmed findings** — claims verified against the source abstract
+   - ⚠️ **Uncertain findings** — claims that couldn't be fully verified
+   - ❌ **Hallucinated findings** — claims the Researcher made that weren't supported by the actual paper content
+   - 📋 **Full references** — every cited paper with its source URL
 
-4. **History Access**: Quickly revisit previous queries via the History sidebar in the top-right corner.
+4. **Browse history.** Past queries are saved in-session and accessible from the top-right History panel.
 
 ---
 
-## Repository Map
+## Project Structure
 
 ```
 Samsung_Prism/
-├── client/                    # React + Vite Application
+├── client/                    # React + Vite frontend
 │   ├── src/
-│   │   ├── components/        # UI Components (Search, Progress, Panels)
-│   │   ├── hooks/             # Custom React Hooks
-│   │   ├── App.jsx            # Application Entry Point
-│   │   └── index.css          # Global Styling
+│   │   ├── components/
+│   │   │   ├── SearchBar.jsx
+│   │   │   ├── PipelineProgress.jsx
+│   │   │   ├── FindingsPanel.jsx
+│   │   │   ├── ValidatorPanel.jsx
+│   │   │   ├── ReportPanel.jsx
+│   │   │   └── HistorySidebar.jsx
+│   │   ├── hooks/
+│   │   ├── App.jsx
+│   │   └── index.css
 │   ├── package.json
 │   └── vite.config.js
 │
-└── server/                    # Node.js Backend Service
+└── server/                    # Node.js + Express backend
     ├── src/
-    │   ├── agents/            # Core Agent Logic (Research, Validation, Synthesis)
-    │   ├── pipeline/          # Orchestration and SSE Logic
+    │   ├── agents/
+    │   │   ├── researcher.js  # Agent 1 — extracts findings from papers
+    │   │   ├── validator.js   # Agent 2 — verifies findings against abstracts
+    │   │   └── synthesizer.js # Agent 3 — generates the final report
+    │   ├── pipeline/
+    │   │   └── orchestrator.js # Chains all 3 agents with SSE streaming
     │   ├── services/
-    │   │   ├── llm/           # Provider Adapters and Fallback Logic
-    │   │   └── sources/       # Academic API Integration (arXiv, OpenAlex)
-    │   ├── config/            # System Configuration
-    │   └── app.js             # Express Application Setup
+    │   │   ├── llm/
+    │   │   │   ├── provider.js  # Unified LLM client with 4-tier fallback
+    │   │   │   ├── groq.js
+    │   │   │   └── gemini.js
+    │   │   └── sources/
+    │   │       ├── arxiv.js     # arXiv API adapter
+    │   │       └── openalex.js  # OpenAlex API adapter
+    │   ├── config/index.js
+    │   └── app.js
     └── package.json
 ```
 
 ---
 
-## Available API Endpoints
+## API Endpoints
 
-| Method | Route | Functionality |
+| Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/api/pipeline/run` | Triggers the full agentic pipeline with SSE streaming |
-| `GET` | `/api/pipeline/session/:id` | Fetches details of a specific past session |
-| `POST` | `/api/pipeline/search` | Performs a direct paper search without LLM synthesis |
-| `GET` | `/api/health` | Verifies the server status |
+| `POST` | `/api/pipeline/run` | Start the full 3-agent pipeline (streams SSE events) |
+| `GET` | `/api/pipeline/session/:id` | Retrieve a past session by ID |
+| `POST` | `/api/pipeline/search` | Search papers only (no LLM processing) |
+| `GET` | `/api/health` | Health check |
 
 ---
 
-## Quota Management & Service Limits
+## Rate Limits & Free Tier Notes
 
-ClawSight is optimized to operate within **free-tier constraints**:
+ClawSight is designed to run entirely on **free-tier API keys**:
 
-| Service | Limit Type | Logic on Depletion |
+| Provider | Free Limit | ClawSight Behavior on Limit |
 |---|---|---|
-| Groq `llama-3.3-70b` | 100k tokens/day | Switches to `llama-3.1-8b` |
-| Groq `llama-3.1-8b` | Shared/Specific | Transitions to Google Gemini |
-| Gemini `gemini-2.0-flash` | Daily Cap | Switches to `gemini-2.0-flash-lite` |
-| arXiv | ~1 req/3 sec | Automatic rate-limiting applied |
-| OpenAlex | 10 req/sec | Respects "Polite Pool" requirements |
+| Groq `llama-3.3-70b` | 100k tokens/day | Auto-switches to `llama-3.1-8b` |
+| Groq `llama-3.1-8b` | Separate quota | Auto-switches to Gemini |
+| Gemini `gemini-2.0-flash` | Daily quota | Auto-switches to `gemini-2.0-flash-lite` |
+| arXiv | ~1 req/3 sec | Built-in delay respected |
+| OpenAlex | 10 req/sec (polite pool) | `mailto` header included |
 
 ---
 
 ## License
 
-This project is licensed under the **MIT License** — you are free to use, modify, and redistribute the code as needed.
+MIT — free to use, modify, and distribute.

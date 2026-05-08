@@ -1,10 +1,10 @@
 import { useState } from 'react';
 
 const EXAMPLES = [
-  'What is the current evidence on CRISPR gene therapy for sickle cell disease?',
-  'How effective is spaced repetition for long-term memory retention?',
-  'What are recent advances in solid-state battery electrolytes?',
-  'Does intermittent fasting affect cognitive performance?',
+  'GPT-4 sparse mixture of experts layers hidden architecture',
+  'LLM agent sandbagging deceptive alignment evaluation',
+  'Emergent abilities phase transitions in large language models',
+  'Test-time compute scaling laws for chain-of-thought reasoning',
 ];
 
 export default function SearchBar({ onSearch, isLoading, variant = 'landing', initialValue = '' }) {
