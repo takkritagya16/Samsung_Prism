@@ -12,12 +12,14 @@ module.exports = {
   groq: {
     apiKey: process.env.GROQ_API_KEY,
     model: 'llama-3.3-70b-versatile',
+    fallbackModel: 'llama-3.1-8b-instant', // separate TPD quota — kicks in when 70b limit is hit
   },
 
-  // Fallback LLM — Google Gemini (Flash, free tier)
+  // Fallback LLM — Google Gemini (free tier)
   gemini: {
     apiKey: process.env.GEMINI_API_KEY,
-    model: 'gemini-1.5-flash',
+    model: 'gemini-2.0-flash',
+    fallbackModel: 'gemini-2.0-flash-lite', // separate quota — kicks in when flash limit is hit
   },
 
   // Paper source: arXiv (free, no key needed)

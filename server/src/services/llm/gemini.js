@@ -1,5 +1,5 @@
 // ============================================================
-// Gemini API client — fallback LLM (gemini-2.0-flash free tier)
+// Gemini API client — fallback LLM (gemini-2.0-flash → gemini-2.0-flash-lite)
 // ============================================================
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 const config = require('../../config');
@@ -16,7 +16,31 @@ function getClient() {
 }
 
 /**
+ * Send a chat request to Gemini using a specific model name.
+ */
+async function callModel(modelName, systemPrompt, userMessage, temperature, maxTokens, jsonMode) {
+  const client = getClient();
+  const model = client.getGenerativeModel({
+    model: modelName,
+    systemInstruction: { parts: [{ text: systemPrompt }] },
+  });
+
+  const generationConfig = { temperature, maxOutputTokens: maxTokens };
+  if (jsonMode) generationConfig.responseMimeType = 'application/json';
+
+  const result = await model.generateContent({
+    contents: [{ role: 'user', parts: [{ text: userMessage }] }],
+    generationConfig,
+  });
+
+  const content = result.response?.text();
+  if (!content) throw new Error(`Gemini (${modelName}) returned empty response`);
+  return content;
+}
+
+/**
  * Send a chat request to Gemini.
+ * Tries primary model first, falls back to lite model on 429.
  * @param {string} systemPrompt  — system instruction
  * @param {string} userMessage   — user message
  * @param {Object} opts          — { temperature, maxTokens, jsonMode }
@@ -27,32 +51,20 @@ async function chat(systemPrompt, userMessage, opts = {}) {
 
   logger.debug('Gemini', `Sending request (temp=${temperature}, json=${jsonMode})`);
 
-  const client = getClient();
-  const model = client.getGenerativeModel({
-    model: config.gemini.model,
-    systemInstruction: { parts: [{ text: systemPrompt }] },
-  });
-
-  const generationConfig = {
-    temperature,
-    maxOutputTokens: maxTokens,
-  };
-
-  // Gemini supports structured JSON output via responseMimeType
-  if (jsonMode) {
-    generationConfig.responseMimeType = 'application/json';
+  try {
+    const content = await callModel(config.gemini.model, systemPrompt, userMessage, temperature, maxTokens, jsonMode);
+    logger.debug('Gemini', `Response received (${content.length} chars)`);
+    return content;
+  } catch (err) {
+    const isQuota = err?.status === 429 || err?.message?.includes('429');
+    if (isQuota && config.gemini.fallbackModel) {
+      logger.warn('Gemini', `Quota hit on ${config.gemini.model}, retrying with ${config.gemini.fallbackModel}`);
+      const content = await callModel(config.gemini.fallbackModel, systemPrompt, userMessage, temperature, maxTokens, jsonMode);
+      logger.debug('Gemini', `Fallback response received (${content.length} chars)`);
+      return content;
+    }
+    throw err;
   }
-
-  const result = await model.generateContent({
-    contents: [{ role: 'user', parts: [{ text: userMessage }] }],
-    generationConfig,
-  });
-
-  const content = result.response?.text();
-  if (!content) throw new Error('Gemini returned empty response');
-
-  logger.debug('Gemini', `Response received (${content.length} chars)`);
-  return content;
 }
 
 module.exports = { chat };

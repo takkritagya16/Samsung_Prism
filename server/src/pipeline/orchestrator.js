@@ -10,6 +10,8 @@ const researcher = require('../agents/researcher');
 const validator = require('../agents/validator');
 const synthesizer = require('../agents/synthesizer');
 const logger = require('../utils/logger');
+const llm = require('../services/llm/provider');
+
 
 // ---- In-memory session store ----
 const sessions = new Map();
@@ -21,8 +23,8 @@ async function searchAllSources(query) {
   logger.info('Orchestrator', `Searching all sources for: "${query.slice(0, 60)}..."`);
 
   const results = await Promise.allSettled([
-    arxiv.search(query, 4),
-    openalex.search(query, 5),
+    arxiv.search(query, 8),
+    openalex.search(query, 12),
   ]);
 
   const papers = [];
@@ -69,6 +71,21 @@ function buildPaperDataMap(papers) {
   return map;
 }
 
+async function optimizeQuery(question) {
+  try {
+    const prompt = `You are a search query optimizer for academic databases (arXiv, OpenAlex). 
+Extract the core 2-4 keywords from the user's research question. 
+Return ONLY the keywords separated by spaces. Do not include quotes, punctuation, or conversational filler like "tell me about".
+Example 1: "Tell me about intermittent fasting and its effects" -> "intermittent fasting effects"
+Example 2: "What is the impact of climate change on coral reefs?" -> "climate change coral reefs"`;
+    const optimized = await llm.chat(prompt, question, { temperature: 0.1, maxTokens: 30 });
+    return optimized.trim().replace(/["']/g, '');
+  } catch (err) {
+    logger.warn('Orchestrator', `Query optimization failed, using original question: ${err.message}`);
+    return question;
+  }
+}
+
 /**
  * Run the full 3-agent pipeline with SSE event streaming.
  *
@@ -97,7 +114,9 @@ async function runPipeline(question, emit) {
     // ========== STEP 1: Search papers from arXiv + OpenAlex ==========
     emit('agent_update', { agent: 'researcher', status: 'searching', message: 'Searching arXiv and OpenAlex...' });
 
-    const papers = await searchAllSources(question);
+    const optimizedQuery = await optimizeQuery(question);
+    logger.info('Orchestrator', `Original query: "${question}" -> Optimized: "${optimizedQuery}"`);
+    const papers = await searchAllSources(optimizedQuery);
     session.papers = papers;
 
     if (papers.length === 0) {
