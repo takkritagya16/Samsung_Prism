@@ -5,6 +5,7 @@ const express = require('express');
 const router = express.Router();
 const orchestrator = require('../pipeline/orchestrator');
 const validation = require('../services/validation');
+const validator = require('../agents/validator');
 const logger = require('../utils/logger');
 const { pipelineLimiter } = require('../middleware/rateLimiter');
 
@@ -79,7 +80,8 @@ router.get('/papers/search', async (req, res, next) => {
 
 // ----------------------------------------------------------
 // POST /api/validate/finding
-// Validates a single finding against its source paper.
+// Validates a single finding against its source paper,
+// including both claim validation and citation authenticity.
 // ----------------------------------------------------------
 router.post('/validate/finding', async (req, res, next) => {
   const { finding } = req.body;
@@ -95,9 +97,57 @@ router.post('/validate/finding', async (req, res, next) => {
     // Run the semantic validation pipeline directly on this one finding
     const result = await validation.validateFinding(finding, finding.claim, null);
 
+    // Also run citation authenticity verification
+    try {
+      result.citationAuthenticity = await validator.verifyCitationAuthenticity(finding);
+    } catch (citErr) {
+      logger.warn('Route', `Citation authenticity verification failed: ${citErr.message}`);
+    }
+
     res.json({
       success: true,
       validation: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// ----------------------------------------------------------
+// POST /api/verify/citation
+// Standalone citation authenticity verification.
+// Accepts: { title, authors, year, doi, journal, externalId }
+// ----------------------------------------------------------
+router.post('/verify/citation', async (req, res, next) => {
+  const citation = req.body;
+
+  if (!citation || (!citation.title && !citation.doi && !citation.externalId)) {
+    return res.status(400).json({
+      success: false,
+      error: { message: 'Citation must have at least a title or a DOI/externalId.', status: 400 },
+    });
+  }
+
+  try {
+    const fakeFinding = {
+      id: 'cit-1',
+      claim: 'Citation Verification',
+      paper: {
+        title: citation.title || '',
+        authors: Array.isArray(citation.authors) ? citation.authors : (citation.authors ? [citation.authors] : []),
+        year: citation.year ? parseInt(citation.year, 10) : null,
+        externalId: citation.doi || citation.externalId || '',
+        doi: citation.doi || citation.externalId || '',
+        journal: citation.journal || '',
+        source: citation.source || '',
+        url: citation.url || '',
+      },
+    };
+
+    const authenticity = await validator.verifyCitationAuthenticity(fakeFinding);
+    res.json({
+      success: true,
+      citationAuthenticity: authenticity,
     });
   } catch (err) {
     next(err);

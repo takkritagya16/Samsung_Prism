@@ -110,7 +110,7 @@ export default function App() {
           )}
 
           {/* Pipeline progress indicator */}
-          {!isIdle && <PipelineProgress status={pipeline.status} />}
+          {!isIdle && <PipelineProgress status={pipeline.status} progress={pipeline.validatorProgress} />}
 
           {/* Researcher findings — revealed when available */}
           {pipeline.findings && (

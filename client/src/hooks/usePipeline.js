@@ -13,6 +13,8 @@ const INITIAL_STATE = {
   validation: null,
   report: null,
   pipelineStats: null,
+  citationSummary: null,
+  validatorProgress: null,
   error: null,
   agentMessages: [],
 };
@@ -21,7 +23,9 @@ export default function usePipeline() {
   const [state, setState] = useState(INITIAL_STATE);
   const abortRef = useRef(null);
 
-  const update = (patch) => setState((prev) => ({ ...prev, ...patch }));
+  const update = useCallback((patch) => {
+    setState((prev) => (typeof patch === 'function' ? patch(prev) : { ...prev, ...patch }));
+  }, []);
 
   const runPipeline = useCallback(async (query) => {
     // Reset state for new query
@@ -87,6 +91,8 @@ export default function usePipeline() {
     }
   }, []);
 
+  runPipeline._setDirectState = update;
+
   const cancel = useCallback(() => {
     abortRef.current?.abort();
     update({ status: 'idle' });
@@ -107,7 +113,7 @@ function handleEvent(event, data, update) {
       break;
 
     case 'agent_update':
-      setState((prev) => ({
+      update((prev) => ({
         ...prev,
         status: mapAgentStatus(data.agent, data.status),
         agentMessages: [...prev.agentMessages, { agent: data.agent, message: data.message, time: Date.now() }],
@@ -122,8 +128,16 @@ function handleEvent(event, data, update) {
       update({ findings: data.findings, status: 'validating' });
       break;
 
+    case 'validator_progress':
+      update({ validatorProgress: data });
+      break;
+
     case 'validator_complete':
-      update({ validation: data, status: 'synthesizing' });
+      update({
+        validation: data,
+        citationSummary: data.citationSummary || null,
+        status: 'synthesizing',
+      });
       break;
 
     case 'synthesizer_complete':
@@ -131,7 +145,11 @@ function handleEvent(event, data, update) {
       break;
 
     case 'pipeline_complete':
-      update({ status: 'complete', pipelineStats: data });
+      update({
+        status: 'complete',
+        pipelineStats: data,
+        citationSummary: data.citationSummary || null,
+      });
       break;
 
     case 'error':

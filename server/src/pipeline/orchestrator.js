@@ -137,14 +137,15 @@ async function runPipeline(question, emit) {
 
     // ========== STEP 3: Validator agent ==========
     session.status = 'validating';
-    emit('agent_update', { agent: 'validator', status: 'validating', message: 'Verifying findings against source papers...' });
+    emit('agent_update', { agent: 'validator', status: 'validating', message: 'Verifying findings and citations against source papers...' });
 
     const paperDataMap = buildPaperDataMap(papers);
-    const validatorOutput = await validator.run(question, researcherOutput, paperDataMap);
+    const validatorOutput = await validator.run(question, researcherOutput, paperDataMap, emit);
     session.validatorOutput = validatorOutput;
 
     emit('validator_complete', {
       summary: validatorOutput.validationSummary,
+      citationSummary: validatorOutput.citationSummary,
       validatedFindings: validatorOutput.validatedFindings,
     });
 
@@ -163,6 +164,7 @@ async function runPipeline(question, emit) {
       confirmed: validatorOutput.validationSummary?.confirmed || 0,
       uncertain: validatorOutput.validationSummary?.uncertain || 0,
       hallucinated: validatorOutput.validationSummary?.hallucinated || 0,
+      citationSummary: validatorOutput.citationSummary || null,
     });
 
     return session;
