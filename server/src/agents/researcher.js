@@ -79,13 +79,19 @@ ANTI-HALLUCINATION SAFEGUARDS
 async function run(question, papers) {
   logger.info('Researcher', `Processing ${papers.length} papers for: "${question.slice(0, 80)}..."`);
 
-  // Truncate abstracts to save tokens
-  const truncatedPapers = papers.map(p => ({
-    ...p,
-    abstract: p.abstract ? p.abstract.substring(0, 800) + (p.abstract.length > 800 ? '...' : '') : p.abstract
+  // Slim the payload: cap at 12 papers and truncate abstracts to 400 chars
+  // This keeps token usage well within the 8b model's 6k TPM budget
+  const slimPapers = papers.slice(0, 12).map(p => ({
+    externalId: p.externalId,
+    source: p.source,
+    title: p.title,
+    authors: p.authors?.slice(0, 3), // max 3 authors to save tokens
+    year: p.year,
+    url: p.url,
+    abstract: p.abstract ? p.abstract.substring(0, 400) + (p.abstract.length > 400 ? '...' : '') : '',
   }));
 
-  const userMessage = JSON.stringify({ question, papers: truncatedPapers });
+  const userMessage = JSON.stringify({ question, papers: slimPapers });
 
   const raw = await llm.chatJSON(SYSTEM_PROMPT, userMessage, {
     temperature: 0.1,

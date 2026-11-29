@@ -12,12 +12,14 @@ module.exports = {
   groq: {
     apiKey: process.env.GROQ_API_KEY,
     model: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
+    fallbackModel: process.env.GROQ_FALLBACK_MODEL || 'openai/gpt-oss-20b', // kicks in on 429/rate-limit
   },
 
   // Fallback LLM — Google Gemini
   gemini: {
     apiKey: process.env.GEMINI_API_KEY,
-    model: process.env.GEMINI_MODEL || 'gemini-4-hydrogen',
+    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    fallbackModel: process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.0-flash-lite',
   },
 
   // Paper source: arXiv (free, no key needed)
@@ -29,7 +31,7 @@ module.exports = {
   // Paper source: OpenAlex (free, no key needed)
   openAlex: {
     baseUrl: 'https://api.openalex.org',
-    email: process.env.OPENALEX_EMAIL || 'clawsight@research.app', // Polite pool identifier for faster rate limits
+    email: process.env.OPENALEX_EMAIL || 'clawsight@research.app',
   },
 
   // Paper source: Crossref (free, no key needed; email for polite pool)
@@ -57,5 +59,11 @@ module.exports = {
     yearVenueWeight: 10,
     crossDbWeight: 10,
     total: 100,
+  },
+
+  // OpenClaw Integration
+  openclaw: {
+    apiKey: process.env.OPENCLAW_API_KEY,
+    baseUrl: process.env.OPENCLAW_BASE_URL || 'https://api.openclaw.com',
   },
 };
