@@ -78,8 +78,9 @@ Extract the core 2-4 keywords from the user's research question.
 Return ONLY the keywords separated by spaces. Do not include quotes, punctuation, or conversational filler like "tell me about".
 Example 1: "Tell me about intermittent fasting and its effects" -> "intermittent fasting effects"
 Example 2: "What is the impact of climate change on coral reefs?" -> "climate change coral reefs"`;
-    const optimized = await llm.chat(prompt, question, { temperature: 0.1, maxTokens: 30 });
-    return optimized.trim().replace(/["']/g, '');
+    const optimized = await llm.chat(prompt, question, { temperature: 0.1, maxTokens: 256 });
+    const cleaned = optimized.trim().replace(/["']/g, '');
+    return cleaned || question;
   } catch (err) {
     logger.warn('Orchestrator', `Query optimization failed, using original question: ${err.message}`);
     return question;

@@ -89,7 +89,7 @@ async function fetchPaper(identifier) {
       return null;
     }
     logger.warn('SemanticScholar', `Fetch failed: ${err.message}`);
-    return null;
+    throw err;
   }
 }
 
@@ -122,7 +122,7 @@ async function searchForVerification(title, limit = 3) {
     return papers.map(normalizeS2Paper);
   } catch (err) {
     logger.warn('SemanticScholar', `Verification search failed: ${err.message}`);
-    return [];
+    throw err;
   }
 }
 

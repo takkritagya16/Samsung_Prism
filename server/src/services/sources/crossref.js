@@ -50,7 +50,7 @@ async function searchByTitle(query, maxResults = 5) {
     return items.map(normalizeCrossrefWork);
   } catch (err) {
     logger.warn('Crossref', `Title search failed: ${err.message}`);
-    return [];
+    throw err;
   }
 }
 
@@ -126,7 +126,7 @@ async function searchByTitleAndAuthor(title, authorLastName, maxResults = 3) {
     return items.map(normalizeCrossrefWork);
   } catch (err) {
     logger.warn('Crossref', `Title+author search failed: ${err.message}`);
-    return [];
+    throw err;
   }
 }
 

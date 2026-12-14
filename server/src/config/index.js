@@ -18,8 +18,8 @@ module.exports = {
   // Fallback LLM — Google Gemini
   gemini: {
     apiKey: process.env.GEMINI_API_KEY,
-    model: process.env.GEMINI_MODEL || 'gemini-2.5-flash',
-    fallbackModel: process.env.GEMINI_FALLBACK_MODEL || 'gemini-2.0-flash-lite',
+    model: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
+    fallbackModel: process.env.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite',
   },
 
   // Paper source: arXiv (free, no key needed)
